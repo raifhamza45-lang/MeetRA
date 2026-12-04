@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مجمع الاجتماعات والمجتمعات</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+        body { font-family: 'Tajawal', sans-serif; }
+        .video-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-blue-600">
+
+    <!-- Top Bar -->
+    <header class="h-14 border-b border-slate-800 bg-slate-900/90 px-4 flex items-center justify-between sticky top-0 z-40">
+        <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow">
+                <i class="fa-solid fa-video text-sm"></i>
+            </div>
+            <span class="font-bold text-sm md:text-base text-white">مجمع الاجتماعات</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button onclick="openCreateModal()" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-plus text-xs"></i>
+                <span>اجتماع</span>
+            </button>
+
+            <button onclick="openProfileModal()" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1.5 rounded-lg text-xs transition">
+                <span id="navAvatar" class="w-5 h-5 rounded-full bg-blue-500 text-white flex items-center justify-center text-[11px] font-bold">م</span>
+                <span id="navUsername" class="font-semibold text-slate-200 max-w-[90px] truncate">مستخدم</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Layout -->
+    <div class="flex flex-1 min-h-0">
+        <!-- Sidebar -->
+        <aside class="w-14 md:w-52 border-l border-slate-800 bg-slate-900/60 p-2 flex flex-col gap-1 shrink-0">
+            <button onclick="switchTab('home')" id="nav-home" class="nav-item flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-bold bg-blue-600/15 text-blue-400 transition">
+                <i class="fa-solid fa-house w-5 text-center"></i>
+                <span class="hidden md:inline">الرئيسية</span>
+            </button>
+            <button onclick="switchTab('communities')" id="nav-communities" class="nav-item flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition">
+                <i class="fa-solid fa-users w-5 text-center"></i>
+                <span class="hidden md:inline">المجتمعات</span>
+            </button>
+            <button onclick="switchTab('calendar')" id="nav-calendar" class="nav-item flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition">
+                <i class="fa-solid fa-calendar-days w-5 text-center"></i>
+                <span class="hidden md:inline">التقويم</span>
+            </button>
+        </aside>
+
+        <!-- Main Views -->
+        <main class="flex-1 overflow-y-auto p-4 md:p-6">
+            <!-- HOME -->
+            <section id="tab-home" class="tab-view max-w-4xl mx-auto space-y-5">
+                <div class="bg-gradient-to-l from-blue-950/70 to-slate-900 border border-blue-500/20 rounded-2xl p-5 space-y-2">
+                    <h1 class="text-base md:text-lg font-extrabold text-white">اجتماعات ومجتمعات مباشرة عبر المتصفح</h1>
+                    <p class="text-xs text-slate-300 leading-relaxed">أنشئ اجتماعاً برمز رقمي أو مخصص، شارك الرابط أو الرمز، وتواصل صوتاً وصورة مع الآخرين مباشرة.</p>
+                    <div class="pt-2 flex flex-wrap gap-2">
+                        <button onclick="openCreateModal()" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-plus"></i> إنشاء اجتماع جديد
+                        </button>
+                        <button onclick="openProfileModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                            تغيير اسمي
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+                    <h2 class="text-xs md:text-sm font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-right-to-bracket text-blue-400"></i>
+                        <span>الدخول إلى اجتماع</span>
+                    </h2>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="joinInput" type="text" placeholder="اكتب رمز الاجتماع (مثال: 482910) أو الصق الرابط" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+                        <button onclick="joinFromInput()" class="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2 rounded-xl text-xs font-bold transition">
+                            دخول الاجتماع
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- COMMUNITIES -->
+            <section id="tab-communities" class="tab-view hidden max-w-5xl mx-auto space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm md:text-base font-extrabold text-white">المجتمعات والمناقشات</h2>
+                    <button onclick="addCommunity()" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                        + مجتمع جديد
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div id="communitiesList" class="space-y-2"></div>
+                    <div class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col min-h-[340px]">
+                        <div class="border-b border-slate-800 pb-2.5 mb-3 flex items-center justify-between">
+                            <h3 id="activeCommunityTitle" class="text-xs md:text-sm font-bold text-white">اختر مجتمعاً</h3>
+                            <span id="activeCommunityCount" class="text-[11px] text-slate-400">0 منشورات</span>
+                        </div>
+                        <div id="communityPosts" class="flex-1 space-y-2.5 overflow-y-auto max-h-64 mb-3"></div>
+                        <div class="flex gap-2 pt-2 border-t border-slate-800">
+                            <input id="postInput" type="text" placeholder="اكتب رسالة أو الصق رمز/رابط اجتماع للمناقشة..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+                            <button onclick="sendPost()" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-xs font-bold transition">إرسال</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CALENDAR -->
+            <section id="tab-calendar" class="tab-view hidden max-w-4xl mx-auto space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm md:text-base font-extrabold text-white">التقويم والمواعيد</h2>
+                    <button onclick="addScheduleItem()" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                        + إضافة موعد
+                    </button>
+                </div>
+                <div id="scheduleList" class="space-y-2.5"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MEETING ROOM -->
+    <div id="meetingRoom" class="fixed inset-0 bg-slate-950 z-50 hidden flex flex-col">
+        <!-- Top Room Bar -->
+        <div class="h-12 bg-slate-900 border-b border-slate-800 px-3 md:px-4 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span class="text-xs font-bold text-white">رمز الاجتماع: <span id="roomCodeText" class="text-blue-400 font-mono">------</span></span>
+                <span id="roleBadge" class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-bold">مضيف</span>
+                <button onclick="copyInvite()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg text-[11px] font-bold transition">
+                    نسخ الرابط والرمز
+                </button>
+            </div>
+            <div class="flex items-center gap-2">
+                <span id="participantCount" class="text-xs text-slate-400 font-bold">المشاركون: 1</span>
+                <button onclick="toggleSidePanel()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg text-[11px] font-bold transition">
+                    الغرف والدردشة
+                </button>
+            </div>
+        </div>
+
+        <!-- Room Body -->
+        <div class="flex-1 flex min-h-0 overflow-hidden">
+            <!-- Video Area -->
+            <div class="flex-1 p-3 overflow-y-auto">
+                <div id="videoGrid" class="grid gap-3 video-grid h-full content-start">
+                    <div id="localCard" class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden relative aspect-video flex items-center justify-center">
+                        <video id="localVideo" autoplay playsinline muted class="w-full h-full object-cover transform -scale-x-100"></video>
+                        <div class="absolute bottom-2 right-2 bg-slate-950/80 px-2.5 py-1 rounded-lg text-[11px] font-bold text-white flex items-center gap-1.5">
+                            <span id="localLabel">أنت</span>
+                            <span id="localSubRoom" class="text-blue-400">(الغرفة الرئيسية)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Side Panel: Breakout Rooms, Host Controls, Chat -->
+            <aside id="roomSidePanel" class="w-72 md:w-80 bg-slate-900 border-r border-slate-800 p-3 flex flex-col gap-3 overflow-y-auto shrink-0">
+                <!-- Breakout Rooms -->
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-white">الغرف الفرعية</span>
+                        <button onclick="createBreakoutRoom()" class="text-[11px] bg-blue-600/20 text-blue-400 hover:bg-blue-600/30 px-2 py-0.5 rounded font-bold">+ غرفة</button>
+                    </div>
+                    <div id="breakoutList" class="space-y-1.5 text-xs"></div>
+                </div>
+
+                <!-- Host Controls -->
+                <div id="hostControlsBox" class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 space-y-2">
+                    <span class="text-xs font-bold text-amber-300 block">صلاحيات المضيف والإشراف</span>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="shareCoHost()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg text-[11px] font-bold transition">
+                            مشاركة الإشراف
+                        </button>
+                        <button onclick="muteAllNotice()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg text-[11px] font-bold transition">
+                            تنبيه كتم الجميع
+                        </button>
+                    </div>
+                    <div id="peersControlList" class="space-y-1 pt-1 text-[11px]"></div>
+                </div>
+
+                <!-- Chat -->
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 flex-1 flex flex-col min-h-[160px]">
+                    <span class="text-xs font-bold text-white mb-2">الدردشة</span>
+                    <div id="chatMessages" class="flex-1 space-y-1.5 overflow-y-auto text-xs mb-2 max-h-36"></div>
+                    <div class="flex gap-1.5">
+                        <input id="chatInput" type="text" placeholder="اكتب رسالة..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500">
+                        <button onclick="sendChat()" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold">إرسال</button>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Bottom Controls -->
+        <div class="h-16 bg-slate-900 border-t border-slate-800 px-4 flex items-center justify-center gap-2.5 shrink-0">
+            <button id="micBtn" onclick="toggleMic()" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center transition" title="الميكروفون">
+                <i class="fa-solid fa-microphone text-sm"></i>
+            </button>
+            <button id="camBtn" onclick="toggleCam()" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center transition" title="الكاميرا">
+                <i class="fa-solid fa-video text-sm"></i>
+            </button>
+            <button onclick="toggleScreen()" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition" title="مشاركة الشاشة">
+                <i class="fa-solid fa-desktop text-sm"></i>
+            </button>
+            <button onclick="leaveRoom()" class="px-4 h-10 rounded-full bg-red-600 hover:bg-red-500 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-phone-slash"></i>
+                <span>مغادرة</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Create Meeting Modal -->
+    <div id="createModal" class="fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-sm p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <h3 class="text-sm font-bold text-white">إنشاء اجتماع جديد</h3>
+                <button onclick="closeCreateModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div>
+                <label class="block text-xs text-slate-300 mb-1">اسمك قبل الدخول</label>
+                <input id="preJoinName" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+            </div>
+            <div>
+                <label class="block text-xs text-slate-300 mb-1">رمز الاجتماع (أرقام - اختياري)</label>
+                <input id="customCodeInput" type="number" placeholder="اتركه فارغاً لتوليد رمز تلقائي" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+            </div>
+            <button onclick="createAndJoin()" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-2 rounded-xl text-xs font-bold transition">
+                بدء الاجتماع
+            </button>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profileModal" class="fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-sm p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <h3 class="text-sm font-bold text-white">تعديل الملف الشخصي</h3>
+                <button onclick="closeProfileModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div>
+                <label class="block text-xs text-slate-300 mb-1">الاسم الظاهر</label>
+                <input id="profileNameInput" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+            </div>
+            <button onclick="saveProfile()" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-2 rounded-xl text-xs font-bold transition">
+                حفظ الاسم
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let userName = localStorage.getItem('meetra_name') || 'مستخدم';
+        let peer = null;
+        let localStream = null;
+        let currentCode = '';
+        let isHost = false;
+        let isCoHost = false;
+        let micEnabled = true;
+        let camEnabled = true;
+        let connectedPeers = {};
+        let breakoutRooms = ['الغرفة الرئيسية'];
+        let currentSubRoom = 'الغرفة الرئيسية';
+
+        let communities = JSON.parse(localStorage.getItem('meetra_communities') || 'null') || [
+            { id: 'c1', name: 'مجتمع النقاش العام', posts: [{ author: 'النظام', text: 'مرحباً بك، يمكنك هنا مشاركة رموز وروابط الاجتماعات وبدء النقاش.' }] },
+            { id: 'c2', name: 'مجتمع التقنية والبرمجة', posts: [] }
+        ];
+        let activeCommunityId = communities[0].id;
+
+        let schedules = JSON.parse(localStorage.getItem('meetra_schedules') || '[]');
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applyNameUI();
+            renderCommunities();
+            renderSchedules();
+
+            const hash = window.location.hash;
+            if (hash.startsWith('#room=')) {
+                const code = hash.replace('#room=', '').trim();
+                if (code) joinMeeting(code, false);
+            }
+        });
+
+        function applyNameUI() {
+            document.getElementById('navUsername').textContent = userName;
+            document.getElementById('navAvatar').textContent = userName.trim().charAt(0) || 'م';
+            document.getElementById('profileNameInput').value = userName;
+            document.getElementById('preJoinName').value = userName;
+            document.getElementById('localLabel').textContent = `${userName} (أنت)`;
+        }
+
+        function openProfileModal() {
+            document.getElementById('profileNameInput').value = userName;
+            document.getElementById('profileModal').classList.remove('hidden');
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profileModal').classList.add('hidden');
+        }
+
+        function saveProfile() {
+            const val = document.getElementById('profileNameInput').value.trim();
+            if (val) {
+                userName = val;
+                localStorage.setItem('meetra_name', userName);
+                applyNameUI();
+            }
+            closeProfileModal();
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.remove('bg-blue-600/15', 'text-blue-400');
+                btn.classList.add('text-slate-400');
+            });
+            const activeBtn = document.getElementById(`nav-${tab}`);
+            activeBtn.classList.add('bg-blue-600/15', 'text-blue-400');
+            activeBtn.classList.remove('text-slate-400');
+        }
+
+        function openCreateModal() {
+            document.getElementById('preJoinName').value = userName;
+            document.getElementById('customCodeInput').value = '';
+            document.getElementById('createModal').classList.remove('hidden');
+        }
+
+        function closeCreateModal() {
+            document.getElementById('createModal').classList.add('hidden');
+        }
+
+        function createAndJoin() {
+            const nameVal = document.getElementById('preJoinName').value.trim();
+            if (nameVal) {
+                userName = nameVal;
+                localStorage.setItem('meetra_name', userName);
+                applyNameUI();
+            }
+            const custom = document.getElementById('customCodeInput').value.trim().replace(/\D/g, '');
+            const code = custom || String(Math.floor(100000 + Math.random() * 900000));
+            closeCreateModal();
+            joinMeeting(code, true);
+        }
+
+        function joinFromInput() {
+            const raw = document.getElementById('joinInput').value.trim();
+            if (!raw) return;
+            const code = raw.includes('room=') ? raw.split('room=')[1].split('&')[0].trim() : raw.trim();
+            if (code) joinMeeting(code, false);
+        }
+
+        function getHostPeerId(code) {
+            return `meetra-host-${code}`;
+        }
+
+        async function joinMeeting(code, createAsHost) {
+            currentCode = code;
+            isHost = createAsHost;
+            isCoHost = false;
+            window.location.hash = `room=${code}`;
+
+            document.getElementById('roomCodeText').textContent = code;
+            document.getElementById('roleBadge').textContent = isHost ? 'مضيف' : 'مشارك';
+            document.getElementById('localLabel').textContent = `${userName} (${isHost ? 'مضيف' : 'مشارك'})`;
+
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                document.getElementById('localVideo').srcObject = localStream;
+            } catch (err) {
+                alert('تعذر الوصول للكاميرا أو الميكروفون. تأكد من السماح بالصلاحيات في المتصفح.');
+                return;
+            }
+
+            document.getElementById('meetingRoom').classList.remove('hidden');
+            renderBreakoutRooms();
+            updateParticipantCount();
+
+            if (peer) peer.destroy();
+
+            if (isHost) {
+                peer = new Peer(getHostPeerId(code));
+                peer.on('open', () => {
+                    appendChat('النظام', `تم إنشاء الغرفة برمز ${code}. بانتظار انضمام المشاركين.`);
+                });
+                peer.on('call', (call) => {
+                    call.answer(localStream);
+                    registerRemoteCall(call);
+                });
+            } else {
+                peer = new Peer();
+                peer.on('open', () => {
+                    const hostId = getHostPeerId(code);
+                    const call = peer.call(hostId, localStream, { metadata: { name: userName, subRoom: currentSubRoom } });
+                    if (call) {
+                        registerRemoteCall(call);
+                    } else {
+                        appendChat('النظام', 'تعذر الاتصال بالغرفة. تأكد أن المضيف بدأ الاجتماع بهذا الرمز.');
+                    }
+                });
+                peer.on('call', (call) => {
+                    call.answer(localStream);
+                    registerRemoteCall(call);
+                });
+            }
+
+            peer.on('error', (e) => {
+                if (e.type === 'unavailable-id') {
+                    alert('هذا الرمز مستخدم حالياً كمضيف. جرّب رمزاً آخر أو انضم كمشترك.');
+                    leaveRoom();
+                }
+            });
+        }
+
+        function registerRemoteCall(call) {
+            const peerId = call.peer;
+            const remoteName = (call.metadata && call.metadata.name) ? call.metadata.name : 'مشارك';
+
+            call.on('stream', (remoteStream) => {
+                if (document.getElementById(`card-${peerId}`)) return;
+                const card = document.createElement('div');
+                card.id = `card-${peerId}`;
+                card.className = 'bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden relative aspect-video flex items-center justify-center';
+
+                const video = document.createElement('video');
+                video.autoplay = true;
+                video.playsinline = true;
+                video.srcObject = remoteStream;
+                video.className = 'w-full h-full object-cover';
+
+                const label = document.createElement('div');
+                label.className = 'absolute bottom-2 right-2 bg-slate-950/80 px-2.5 py-1 rounded-lg text-[11px] font-bold text-white';
+                label.textContent = remoteName;
+
+                card.appendChild(video);
+                card.appendChild(label);
+                document.getElementById('videoGrid').appendChild(card);
+
+                connectedPeers[peerId] = { call, name: remoteName };
+                renderPeersControl();
+                updateParticipantCount();
+            });
+
+            call.on('close', () => removePeerCard(peerId));
+            call.on('error', () => removePeerCard(peerId));
+        }
+
+        function removePeerCard(peerId) {
+            const card = document.getElementById(`card-${peerId}`);
+            if (card) card.remove();
+            delete connectedPeers[peerId];
+            renderPeersControl();
+            updateParticipantCount();
+        }
+
+        function renderPeersControl() {
+            const box = document.getElementById('peersControlList');
+            box.innerHTML = '';
+            Object.keys(connectedPeers).forEach(pid => {
+                const p = connectedPeers[pid];
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between bg-slate-900 px-2 py-1 rounded';
+                row.innerHTML = `
+                    <span class="truncate text-slate-200">${p.name}</span>
+                    <button onclick="kickPeer('${pid}')" class="text-red-400 hover:text-red-300 font-bold">إخراج</button>
+                `;
+                box.appendChild(row);
+            });
+        }
+
+        function kickPeer(pid) {
+            if (!isHost && !isCoHost) return;
+            if (connectedPeers[pid] && connectedPeers[pid].call) {
+                connectedPeers[pid].call.close();
+            }
+            removePeerCard(pid);
+        }
+
+        function shareCoHost() {
+            isCoHost = true;
+            document.getElementById('roleBadge').textContent = isHost ? 'مضيف + إشراف' : 'مشرف مشارك';
+            appendChat('النظام', `تم تفعيل صلاحيات الإشراف لـ ${userName}.`);
+        }
+
+        function muteAllNotice() {
+            appendChat('النظام', 'تنبيه من المضيف: يرجى كتم الميكروفون عند عدم التحدث.');
+        }
+
+        function createBreakoutRoom() {
+            const name = prompt('اكتب اسم الغرفة الفرعية:');
+            if (!name || !name.trim()) return;
+            const clean = name.trim();
+            if (!breakoutRooms.includes(clean)) {
+                breakoutRooms.push(clean);
+                renderBreakoutRooms();
+            }
+        }
+
+        function renderBreakoutRooms() {
+            const container = document.getElementById('breakoutList');
+            container.innerHTML = '';
+            breakoutRooms.forEach(roomName => {
+                const active = currentSubRoom === roomName;
+                const btn = document.createElement('button');
+                btn.onclick = () => {
+                    currentSubRoom = roomName;
+                    document.getElementById('localSubRoom').textContent = `(${currentSubRoom})`;
+                    renderBreakoutRooms();
+                };
+                btn.className = `w-full text-right px-2.5 py-1.5 rounded-lg font-bold transition ${active ? 'bg-blue-600 text-white' : 'bg-slate-900 text-slate-300 hover:bg-slate-800'}`;
+                btn.textContent = roomName;
+                container.appendChild(btn);
+            });
+        }
+
+        function updateParticipantCount() {
+            const count = 1 + Object.keys(connectedPeers).length;
+            document.getElementById('participantCount').textContent = `المشاركون: ${count}`;
+        }
+
+        function toggleMic() {
+            if (!localStream) return;
+            micEnabled = !micEnabled;
+            localStream.getAudioTracks().forEach(t => t.enabled = micEnabled);
+            const btn = document.getElementById('micBtn');
+            btn.className = `w-10 h-10 rounded-full flex items-center justify-center transition ${micEnabled ? 'bg-slate-800 hover:bg-slate-700 text-white' : 'bg-red-600 text-white'}`;
+        }
+
+        function toggleCam() {
+            if (!localStream) return;
+            camEnabled = !camEnabled;
+            localStream.getVideoTracks().forEach(t => t.enabled = camEnabled);
+            const btn = document.getElementById('camBtn');
+            btn.className = `w-10 h-10 rounded-full flex items-center justify-center transition ${camEnabled ? 'bg-slate-800 hover:bg-slate-700 text-white' : 'bg-red-600 text-white'}`;
+        }
+
+        async function toggleScreen() {
+            try {
+                const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+                const vid = document.getElementById('localVideo');
+                vid.srcObject = screenStream;
+                screenStream.getVideoTracks()[0].onended = () => {
+                    vid.srcObject = localStream;
+                };
+            } catch (_) {}
+        }
+
+        function toggleSidePanel() {
+            document.getElementById('roomSidePanel').classList.toggle('hidden');
+        }
+
+        function copyInvite() {
+            const url = `${window.location.origin}${window.location.pathname}#room=${currentCode}`;
+            navigator.clipboard.writeText(`رمز الاجتماع: ${currentCode}\nالرابط: ${url}`);
+            alert(`تم نسخ الرمز (${currentCode}) والرابط.`);
+        }
+
+        function sendChat() {
+            const input = document.getElementById('chatInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+            appendChat(userName, msg);
+            input.value = '';
+        }
+
+        function appendChat(sender, text) {
+            const box = document.getElementById('chatMessages');
+            const item = document.createElement('div');
+            item.className = 'bg-slate-900 px-2.5 py-1.5 rounded-lg';
+            item.innerHTML = `<span class="font-bold text-blue-400">${sender}: </span><span class="text-slate-200">${text}</span>`;
+            box.appendChild(item);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function leaveRoom() {
+            if (localStream) {
+                localStream.getTracks().forEach(t => t.stop());
+                localStream = null;
+            }
+            if (peer) {
+                peer.destroy();
+                peer = null;
+            }
+            connectedPeers = {};
+            document.querySelectorAll('[id^="card-"]').forEach(el => el.remove());
+            document.getElementById('meetingRoom').classList.add('hidden');
+            window.location.hash = '';
+        }
+
+        // Communities
+        function renderCommunities() {
+            const list = document.getElementById('communitiesList');
+            list.innerHTML = '';
+            communities.forEach(c => {
+                const btn = document.createElement('button');
+                const isSelected = c.id === activeCommunityId;
+                btn.onclick = () => {
+                    activeCommunityId = c.id;
+                    renderCommunities();
+                };
+                btn.className = `w-full text-right p-3 rounded-xl border text-xs font-bold transition ${isSelected ? 'bg-blue-600/15 border-blue-500/40 text-blue-300' : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800'}`;
+                btn.textContent = c.name;
+                list.appendChild(btn);
+            });
+
+            const active = communities.find(x => x.id === activeCommunityId) || communities[0];
+            if (!active) return;
+            document.getElementById('activeCommunityTitle').textContent = active.name;
+            document.getElementById('activeCommunityCount').textContent = `${active.posts.length} منشورات`;
+
+            const postsBox = document.getElementById('communityPosts');
+            postsBox.innerHTML = '';
+            active.posts.forEach(p => {
+                const div = document.createElement('div');
+                div.className = 'bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs';
+                div.innerHTML = `<div class="font-bold text-blue-400 mb-0.5">${p.author}</div><div class="text-slate-200">${p.text}</div>`;
+                postsBox.appendChild(div);
+            });
+        }
+
+        function addCommunity() {
+            const name = prompt('اسم المجتمع الجديد:');
+            if (!name || !name.trim()) return;
+            const newC = { id: 'c-' + Date.now(), name: name.trim(), posts: [] };
+            communities.push(newC);
+            activeCommunityId = newC.id;
+            localStorage.setItem('meetra_communities', JSON.stringify(communities));
+            renderCommunities();
+        }
+
+        function sendPost() {
+            const input = document.getElementById('postInput');
+            const text = input.value.trim();
+            if (!text) return;
+            const active = communities.find(x => x.id === activeCommunityId);
+            if (!active) return;
+            active.posts.push({ author: userName, text });
+            localStorage.setItem('meetra_communities', JSON.stringify(communities));
+            input.value = '';
+            renderCommunities();
+        }
+
+        // Schedule
+        function addScheduleItem() {
+            const title = prompt('عنوان الموعد أو الاجتماع:');
+            if (!title || !title.trim()) return;
+            const code = prompt('رمز الاجتماع (أرقام - اختياري):') || '';
+            schedules.push({ title: title.trim(), code: code.trim() });
+            localStorage.setItem('meetra_schedules', JSON.stringify(schedules));
+            renderSchedules();
+        }
+
+        function renderSchedules() {
+            const box = document.getElementById('scheduleList');
+            if (!schedules.length) {
+                box.innerHTML = '<div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-xs text-slate-400">لا توجد مواعيد مضافة حالياً.</div>';
+                return;
+            }
+            box.innerHTML = '';
+            schedules.forEach(s => {
+                const row = document.createElement('div');
+                row.className = 'bg-slate-900 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2 text-xs';
+                row.innerHTML = `
+                    <div>
+                        <div class="font-bold text-white">${s.title}</div>
+                        ${s.code ? `<div class="text-slate-400 font-mono">الرمز: ${s.code}</div>` : ''}
+                    </div>
+                    ${s.code ? `<button onclick="joinMeeting('${s.code}', false)" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg font-bold">انضمام</button>` : ''}
+                `;
+                box.appendChild(row);
+            });
+        }
+    </script>
+</body>
+</html>
